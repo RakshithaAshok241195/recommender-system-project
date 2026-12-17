@@ -1,0 +1,11 @@
+[server]
+address = "localhost"
+showEmailPrompt = false
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#a21414"
+backgroundColor = "#fafafa"

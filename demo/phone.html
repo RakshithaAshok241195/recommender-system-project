@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recommender system, TikTok inspired</title>
+<style>
+/*FONTS*/
+:root{--red:#a21414;--ink:#1f191a;--soft:#5f5758;--card:#eee9e8;--bg:#fafafa}
+*{box-sizing:border-box;margin:0}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 Poppins,Arial,sans-serif;overflow-x:hidden}
+svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+:focus-visible{outline:3px solid #6aa5ff;outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(280px,400px) 336px minmax(270px,330px);gap:clamp(24px,4vw,64px);justify-content:center;align-items:center;min-height:686px;padding:8px 16px}
+h1{font-size:46px;line-height:1.02;letter-spacing:-.045em;color:var(--red)}h1 small{display:block;letter-spacing:-.02em;word-spacing:.08em;font-size:.56em;margin-top:8px;color:var(--ink)}
+.lead{margin:14px 0 20px;color:var(--soft)}
+.step{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:8px 10px;border-radius:12px;font-weight:600}.step:hover{background:var(--card)}
+.step b{width:30px;height:30px;border-radius:50%;background:var(--card);color:var(--red);display:grid;place-items:center;font-size:15px;flex:none}.step.on{background:var(--red);color:#fff}.step.on b{background:#fff}
+h2{font-size:15px;color:var(--red);font-weight:700}
+.box{background:var(--card);border-radius:14px;padding:13px 16px;margin-top:14px}
+.limit{font-size:36px;font-weight:700;line-height:1.15}input[type=range]{width:100%;accent-color:var(--red);height:28px;cursor:pointer}.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);padding:0 3px}
+.row{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}.row b{font-size:25px;font-variant-numeric:tabular-nums}.hint{font-size:13px;color:var(--soft)}
+/* phone */
+.phone{width:336px;height:670px;background:#0b0a0a;border-radius:50px;padding:11px;position:relative;box-shadow:0 18px 40px #1f191a33}
+.phone::before{content:"";position:absolute;top:20px;left:50%;width:92px;height:22px;margin-left:-46px;border-radius:20px;background:#000;z-index:9}
+.screen{height:100%;border-radius:40px;overflow:hidden;background:#151112;color:#fff;display:flex;flex-direction:column;position:relative}
+.view{flex:1;min-height:0;position:relative}.view[hidden]{display:none}
+.tabs{position:absolute;top:44px;left:0;right:0;display:flex;justify-content:center;gap:22px;z-index:3}.tabs button{font-weight:600;font-size:15px;padding:4px 2px;border-bottom:3px solid transparent;opacity:.78}.tabs button[aria-selected=true]{opacity:1;border-color:currentColor}
+.nav{display:flex;justify-content:space-around;background:#0b0a0a;padding:8px 8px 16px}.nav button{display:flex;flex-direction:column;align-items:center;font-size:11px;opacity:.65;width:74px}.nav svg{font-size:23px}.nav [aria-current=page]{opacity:1;font-weight:600}
+.who{padding:66px 18px 0;text-align:center}.who h3{font-size:22px;letter-spacing:-.02em;margin-bottom:14px}
+.person{display:flex;align-items:center;gap:14px;width:100%;padding:11px;border-radius:20px;background:#2a2324;margin-bottom:11px;text-align:left;border:2px solid transparent}.person:hover,.person.on{border-color:#fff}
+.person img{width:82px;height:82px;border-radius:50%}.person strong{display:block;font-size:17px}.person span{font-size:12px;opacity:.8}
+.icons{display:flex;gap:6px;margin-top:6px}.icons i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px}
+.card{position:absolute;inset:0;display:grid;place-items:center;transition:background-color .25s}
+.bars{position:absolute;top:84px;left:16px;right:16px;display:flex;gap:4px;z-index:3}.bars button{flex:1;height:18px;display:grid;place-items:center}.bars i{display:block;width:100%;height:5px;border-radius:9px;background:currentColor;opacity:.35}.bars [aria-current=true] i{opacity:1}
+.art{font-size:112px;opacity:.95}.art svg{stroke-width:1.4}
+.slide .art,.slide .cap{animation:up .32s ease-out}@keyframes up{from{transform:translateY(calc(50px*var(--d,1)));opacity:0}}
+.cap{position:absolute;left:18px;right:84px;bottom:20px}.cap b{display:block;font-size:14px}.cap strong{display:block;font-size:25px;letter-spacing:-.03em;line-height:1.15}.cap span{font-size:13px}
+.rail{position:absolute;right:12px;bottom:20px;display:grid;gap:13px;justify-items:center;z-index:3}.rail img{width:50px;height:50px;border-radius:50%;border:2px solid #fff;display:block}.rail button:not(.me){display:grid;justify-items:center;font-size:11px;font-weight:600;min-width:48px}.rail svg{font-size:28px}.rail button:disabled{opacity:.35;cursor:default}
+.top{padding:84px 12px 8px;height:100%;display:flex;flex-direction:column}.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:7px}
+.tile{border-radius:12px;display:flex;align-items:center;gap:8px;padding:0 9px;text-align:left;line-height:1.2}.tile svg{font-size:23px}.tile b{display:block;font-size:16px}.tile span{font-size:12px;font-weight:600}.new{animation:pop .45s ease-out}@keyframes pop{from{transform:scale(.8);opacity:.15}}
+.top p{text-align:center;font-size:13px;padding-top:8px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;color:var(--ink);border-radius:22px 22px 0 0;padding:18px 20px 20px;z-index:6;animation:rise .25s ease-out}@keyframes rise{from{transform:translateY(100%)}}.sheet[hidden]{display:none}
+.sheet h3{font-size:18px;padding-right:34px}.sheet ul{padding-left:20px;margin:6px 0}.sheet p{font-size:14px;margin-top:4px}.close{position:absolute;right:14px;top:14px;font-size:24px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:1000px){main{grid-template-columns:336px;gap:22px}h1{font-size:34px}}
+</style></head><body><main>
+<section><h1>Recommender system<small>TikTok inspired</small></h1><p class="lead">Ten videos for each user, ranked by my model and reordered for variety.</p><nav aria-label="Demo steps" id="steps"></nav></section>
+<div class="phone"><div class="screen" id="screen">
+<div class="tabs" role="tablist" id="tabs"><button role="tab" data-feed="popular">Popular</button><button role="tab" data-feed="mine">For You</button></div>
+<div class="view" id="v-who"><div class="who"><h3>Who's watching?</h3><div id="people"></div></div></div>
+<div class="view" id="v-feed"></div>
+<div class="view" id="v-top"><div class="top"><div class="grid" id="grid"></div><p id="most"></p></div></div>
+<div class="sheet" id="sheet" role="dialog" aria-labelledby="whyh" hidden></div>
+<div class="nav" id="nav"></div></div></div>
+<aside><h2><label for="cap">Maximum videos per category</label></h2><div class="limit" id="caplabel"></div><input type="range" id="cap" min="1" max="6" value="4"><div class="ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>None</span></div>
+<div class="box"><h2>Intra-list similarity, this user</h2><div class="row">Popular<b id="simpop"></b></div><div class="row">For You<b id="simmine" style="color:var(--red)"></b></div><p class="hint">Lower means more variety</p></div>
+<div class="box"><h2>For You, average of all users</h2><div class="row">NDCG@10<b id="ndcg"></b></div><div class="row">Intra-list similarity<b id="simall"></b></div><p class="hint" id="cost"></p></div>
+<p class="hint" style="margin-top:12px">Synthetic data. November 2025 recommendations.</p></aside></main>
+<script>
+const DATA=/*DATA*/,FACES=/*FACES*/;
+const COLOUR={Technology:["#a21414","#fff"],News:["#3a3335","#fff"],Comedy:["#a79a98","#1f191a"],Lifestyle:["#e6bdb9","#1f191a"],Music:["#1f5f6b","#fff"],Sports:["#d9822b","#1f191a"],Cooking:["#f0c75e","#1f191a"],Travel:["#8fc1c9","#1f191a"],Education:["#4b5d8c","#fff"],Entertainment:["#7b3f61","#fff"],Dance:["#c9b3d6","#1f191a"]};
+const P={Technology:'<rect x="4" y="4" width="16" height="12" rx="2"/><path d="M2 20h20"/>',News:'<path d="M4 4h13v16H6a2 2 0 0 1-2-2zM17 9h3v9a2 2 0 0 1-2 2"/><path d="M7 8h7M7 12h7M7 16h4"/>',Comedy:'<circle cx="12" cy="12" r="9"/><path d="M7.5 13h9a4.5 4.5 0 0 1-9 0zM8 9h1M15 9h1"/>',Lifestyle:'<path d="M5 19c0-9 5-14 15-14 0 10-5 14-12 14"/><path d="M4 21c2-6 5-9 10-11"/>',Music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',Sports:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M6 5.500c4 4 4 9 0 13M18 5.500c-4 4-4 9 0 13"/>',Cooking:'<path d="M7 14a4 4 0 1 1 1-7.900 4.500 4.500 0 0 1 8 0A4 4 0 1 1 17 14v6H7zM7 17h10"/>',Travel:'<path d="M22 3 2 10l7 4 4 7z"/><path d="M22 3 9 14"/>',Education:'<path d="M12 4 1 9l11 5 11-5z"/><path d="M5 11v5c4 4 10 4 14 0v-5M23 9v6"/>',Entertainment:'<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 9 20 4M7 8l3 1M13 6l3 2"/>',Dance:'<circle cx="14" cy="4" r="2"/><path d="M5 8l6 1 4-1 4-4M12 9l-1 6 4 2 1 5M11 15l-5 5"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',grid:'<rect x="4" y="3" width="7" height="8" rx="1"/><rect x="13" y="3" width="7" height="8" rx="1"/><rect x="4" y="13" width="7" height="8" rx="1"/><rect x="13" y="13" width="7" height="8" rx="1"/>',up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',why:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 17h.01"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+const $=i=>document.getElementById(i),icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`,col=c=>`background:${COLOUR[c][0]};color:${COLOUR[c][1]}`,IDS=Object.keys(DATA.users);
+const S={user:0,view:"who",feed:"mine",at:0,step:0};let old=[];
+// Same rule as in the notebook: walk down the ranked list and skip full categories.
+function applyCap(r,limit){const top=[],rest=[],used={};for(const v of r){if(top.length<10&&(used[v.c]||0)<limit){top.push(v);used[v.c]=(used[v.c]||0)+1}else rest.push(v)}return top.concat(rest).slice(0,10)}
+function similarity(l){let s=0;l.forEach((a,i)=>l.slice(i+1).forEach(b=>s+=a.c===b.c));return s/45}
+function most(l){const n={};l.forEach(v=>n[v.c]=(n[v.c]||0)+1);const[c,k]=Object.entries(n).sort((a,b)=>b[1]-a[1])[0];return`Most common: ${c}, ${k} of 10`}
+const U=()=>DATA.users[IDS[S.user]],limit=()=>+$("cap").value===6?10:+$("cap").value,mine=()=>applyCap(U().ranked,limit()),list=()=>S.feed==="mine"?mine():U().popular;
+const STEPS=[["Choose a profile",()=>S.view="who"],["See what's popular",()=>{S.view="feed";S.feed="popular";S.at=0}],["Swipe their For You feed",()=>{S.view="feed";S.feed="mine";S.at=0}],["Change the category limit",()=>{S.view="top";S.feed="mine"}]];
+function go(view,step){S.view=view;if(step!=null)S.step=step;$("sheet").hidden=true;draw()}
+function move(d){const n=S.at+d;if(S.view!=="feed"||n<0||n>9)return;S.at=n;$("sheet").hidden=true;draw(d)}
+function draw(d){const l=list(),v=l[S.at],u=U();
+ $("steps").innerHTML=STEPS.map(([t],i)=>`<button class="step${i===S.step?" on":""}" data-step="${i}"${i===S.step?' aria-current="step"':""}><b>${i+1}</b>${t}</button>`).join("");
+ ["who","feed","top"].forEach(x=>$("v-"+x).hidden=x!==S.view);$("tabs").hidden=S.view==="who";$("tabs").style.display=S.view==="who"?"none":"";$("tabs").style.color=S.view==="feed"?COLOUR[v.c][1]:"#fff";
+ document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.feed===S.feed));
+ $("people").innerHTML=IDS.map((id,i)=>`<button class="person${i===S.user?" on":""}" data-user="${i}"><img src="${FACES[i]}" alt=""><div><strong>User ${i+1}</strong><span>likes ${DATA.users[id].likes.join(", ")}</span><div class="icons">${DATA.users[id].likes.map(c=>`<i style="${col(c)}">${icon(c)}</i>`).join("")}</div></div></button>`).join("");
+ $("v-feed").innerHTML=`<div class="card${d?" slide":""}" style="${col(v.c)};--d:${d||1}"><div class="bars">${l.map((x,i)=>`<button data-at="${i}" aria-label="Video ${i+1}, ${x.c}" aria-current="${i===S.at}"><i></i></button>`).join("")}</div><div class="art">${icon(v.c)}</div><div class="cap"><b>Number ${S.at+1} of 10</b><strong>${v.c}</strong><span>${u.likes.includes(v.c)?"A preferred category":"Not a preferred category"}</span></div><div class="rail"><button class="me" data-view="who" aria-label="Change profile"><img src="${FACES[S.user]}" alt=""></button><button data-why="1">${icon("why")}Why?</button><button data-move="-1" aria-label="Previous video"${S.at===0?" disabled":""}>${icon("up")}</button><button data-move="1" aria-label="Next video"${S.at===9?" disabled":""}>${icon("down")}</button></div></div>`;
+ $("grid").innerHTML=l.map((x,i)=>`<button class="tile${d==="cap"&&old[i]!==x.id?" new":""}" data-open="${i}" style="${col(x.c)}">${icon(x.c)}<div><b>${i+1}</b><span>${x.c}</span></div></button>`).join("");$("most").textContent=most(l);old=l.map(x=>x.id);
+ $("nav").innerHTML=[["who","user","Profiles"],["feed","home","Feed"],["top","grid","Top 10"]].map(([w,i,t])=>`<button data-view="${w}"${w===S.view?' aria-current="page"':""}>${icon(i)}${t}</button>`).join("");
+ const k=limit(),[n,s]=DATA.average[k],base=DATA.average[10][0];$("caplabel").textContent=k===10?"No limit":k;$("cap").setAttribute("aria-valuetext",k===10?"No limit":k);
+ $("simpop").textContent=similarity(u.popular).toFixed(2);$("simmine").textContent=similarity(mine()).toFixed(2);$("ndcg").textContent=n.toFixed(3);$("simall").textContent=s.toFixed(2);$("cost").textContent=k===10?"The ranker without reordering":`${Math.round((1-n/base)*100)}% less NDCG@10 than without a limit`}
+function why(){const v=list()[S.at],pop=S.feed==="popular";$("sheet").innerHTML=`<button class="close" data-close="1" aria-label="Close">${icon("x")}</button><h3 id="whyh">Why this ${v.c} video?</h3>`+(pop?"<p>It's one of the most watched videos this user hasn't seen yet. Their taste isn't used.</p>":v.w&&v.w.length?`<p>What raised its score most:</p><ul>${v.w.map(w=>`<li>${w}</li>`).join("")}</ul>`:"<p>No single feature raised its score. It fills a place left open by the category limit.</p>");$("sheet").hidden=false}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const q=b.dataset;
+ if(q.step!=null){S.step=+q.step;STEPS[S.step][1]();go(S.view)}else if(q.user!=null){S.user=+q.user;S.at=0;S.feed="popular";go("feed",1)}else if(q.view)go(q.view,q.view==="who"?0:q.view==="top"?3:S.feed==="mine"?2:1);
+ else if(q.feed){S.feed=q.feed;S.at=0;go(S.view,S.view==="top"?3:q.feed==="mine"?2:1)}else if(q.move)move(+q.move);else if(q.at){const n=+q.at;move(n-S.at)}else if(q.open){S.at=+q.open;go("feed",S.feed==="mine"?2:1)}else if(q.why)why();else if(q.close)$("sheet").hidden=true});
+$("cap").oninput=()=>{S.view="top";S.feed="mine";S.step=3;$("sheet").hidden=true;draw("cap")};
+document.addEventListener("keydown",e=>{if(e.target===$("cap"))return;if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(S.view==="feed"){e.preventDefault();move(e.key==="ArrowDown"?1:-1)}}else if(e.key==="Escape")$("sheet").hidden=true});
+let wait=0,y0=null;$("v-feed").addEventListener("wheel",e=>{e.preventDefault();const t=Date.now();if(Math.abs(e.deltaY)<8||t-wait<420)return;wait=t;move(e.deltaY>0?1:-1)},{passive:false});
+$("v-feed").style.touchAction="none";$("v-feed").addEventListener("pointerdown",e=>y0=e.clientY);window.addEventListener("pointerup",e=>{if(y0!=null&&Math.abs(e.clientY-y0)>45)move(e.clientY<y0?1:-1);y0=null});
+// Resize the whole page so that the phone always fits the window.
+function fit(){const z=innerWidth>1000?Math.max(.7,Math.min(1.6,innerHeight/690,innerWidth/1080)):1;document.querySelector('main').style.zoom=z}
+addEventListener('resize',fit);fit();
+draw();
+if(!Object.values(DATA.users).every(u=>Object.entries(u.check).every(([k,i])=>applyCap(u.ranked,+k).map(v=>v.id).join()===i.join())))console.error("The page and Python disagree");else document.documentElement.dataset.check="true";
+/*TEST*/
+</script></body></html>
