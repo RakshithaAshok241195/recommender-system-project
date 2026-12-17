@@ -1,0 +1,34 @@
+# --- Data (course-provided, not redistributable) ---
+data/raw/
+data/processed/
+*.csv
+!reports/results/*.csv
+
+# --- Models / artifacts ---
+models/
+checkpoints/
+*.pt
+*.pth
+*.pkl
+*.joblib
+*.npz
+
+# --- Demo (created by demo/build_page.py) ---
+demo/offline_backup.html
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- OS / editors ---
+.DS_Store
+DS_Store*
+Thumbs.db
+.vscode/
+.idea/
